@@ -1,6 +1,7 @@
 # dstask
 
 [![CI](https://github.com/abozhenok/dstask/actions/workflows/ci.yml/badge.svg)](https://github.com/abozhenok/dstask/actions/workflows/ci.yml)
+[![Python test coverage](https://raw.githubusercontent.com/abozhenok/dstask/coverage/coverage.svg)](https://github.com/abozhenok/dstask/blob/coverage/README.md)
 
 Share variables, binary data and DataFrames between Python and Node.js workers.
 Pick how the receiver should get the data.
@@ -13,8 +14,14 @@ Pick how the receiver should get the data.
 
 ## Try it in Python
 
-From a checkout with Python 3.10+, run `python -m pip install '.[frames]'`.
-For plain values, `python -m pip install .` is enough.
+Install with Python 3.10 or later.
+
+```sh
+python -m pip install dstask
+```
+
+For DataFrames, install `python -m pip install 'dstask[frames]'`.
+For Memcached, use `'dstask[memcached]'` or `'dstask[frames,memcached]'`.
 
 ```python
 from dstask import Exchange, MemoryBackend
@@ -54,8 +61,8 @@ print(total(price=5))  # {'revenue': 25}
 Replace `MemoryBackend()` with `RedisBackend(url=redis_url, ttl=3600)` from
 `dstask` on each worker. Use the same cache and, for workflows, the same
 unique run ID. Start the producer first. Expired or missing values raise
-`KeyError`. See the [two-worker walkthrough](docs/README.md) or the
-[Python and Node.js example](clients/node/README.md).
+`KeyError`. See the [two-worker walkthrough](https://github.com/abozhenok/dstask/blob/main/docs/README.md)
+or the [Python and Node.js example](https://github.com/abozhenok/dstask/blob/main/clients/node/README.md).
 
 When each submission needs its own ID and history, use a queue on Redis or Valkey.
 
@@ -74,12 +81,12 @@ print(jobs.audit())
 cache.teardown()
 ```
 
-Queue delivery is at least once. [Plan retries and retention](docs/queue.md)
+Queue delivery is at least once. [Plan retries and retention](https://github.com/abozhenok/dstask/blob/main/docs/queue.md)
 before using it in production.
 
 ## Guides
 
-- [Redis, Valkey, Memcached, SQLite, memory and custom cache clients](docs/api.md)
-- [Cross-language keys and wire format](docs/protocol.md)
-- [Tests, benchmarks and releases](docs/development.md)
-- [Upgrading older workers](docs/api.md#upgrading-older-workers)
+- [Redis, Valkey, Memcached, SQLite, memory and custom cache clients](https://github.com/abozhenok/dstask/blob/main/docs/api.md)
+- [Cross-language keys and wire format](https://github.com/abozhenok/dstask/blob/main/docs/protocol.md)
+- [Tests, benchmarks and releases](https://github.com/abozhenok/dstask/blob/main/docs/development.md)
+- [Upgrading older workers](https://github.com/abozhenok/dstask/blob/main/docs/api.md#upgrading-older-workers)

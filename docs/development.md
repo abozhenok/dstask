@@ -67,6 +67,18 @@ Memcached and SQLite. The two jobs also verify the Node.js client on
 Node 22 and 24, including Python-to-Node queue recovery and audit events.
 GitHub Actions keeps the JUnit and coverage reports for seven days.
 
+The [coverage badge](https://github.com/abozhenok/dstask/blob/coverage/README.md)
+links to a per-file report for the Python package. It counts executable
+lines and branch outcomes across the full suite on Python 3.13 with Redis,
+Memcached, SQLite and the Node 22 interoperability tests. JavaScript
+source coverage is separate from this number. To reproduce the measurement,
+configure both services and Node as above, then run
+`python -m pytest tests --cov --cov-report=term-missing --cov-report=xml`.
+
+After a successful push to `main`, [Publish coverage](../.github/workflows/coverage.yml)
+copies the generated badge and report to the `coverage` branch. Pull
+requests and release tags can test badge generation without updating it.
+
 After those checks pass, CI builds the source distribution and wheel,
 validates them with Twine, installs the wheel in a clean environment
 and exercises the base package without extras. To check distributions
