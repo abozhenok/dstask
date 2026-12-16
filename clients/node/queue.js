@@ -1,9 +1,9 @@
-// Consume the same scripts as the Python package to keep the audit protocol identical.
+// The package test checks these bundled scripts against the Python originals.
 import { readFileSync } from "node:fs";
 import { decode, encode, isRecord } from "./codec.js";
 import { component } from "./index.js";
 
-const script = name => readFileSync(new URL("../../dstask/lua/" + name + ".lua", import.meta.url), "utf8");
+const script = name => readFileSync(new URL("./lua/" + name + ".lua", import.meta.url), "utf8");
 const sendScript = script("send");
 const ackScript = script("ack");
 

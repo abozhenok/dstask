@@ -1,3 +1,5 @@
+![dstask courier bird carrying a parcel](https://raw.githubusercontent.com/abozhenok/dstask/main/docs/assets/dstask.png)
+
 # dstask
 
 [![CI](https://github.com/abozhenok/dstask/actions/workflows/ci.yml/badge.svg)](https://github.com/abozhenok/dstask/actions/workflows/ci.yml)
@@ -86,6 +88,26 @@ cache.teardown()
 
 Queue delivery is at least once. [Plan retries and retention](https://github.com/abozhenok/dstask/blob/main/docs/queue.md)
 before using it in production.
+
+## Node.js
+
+With Node.js 22 or later, install the versioned client archive and Redis driver.
+
+```sh
+npm install https://github.com/abozhenok/dstask/releases/download/v0.2.1/dstask-0.2.1.tgz ioredis
+```
+
+Import `Exchange` and `XCom` from `dstask` and `RedisQueue` from
+`dstask/queue.js`. The [Node.js client guide](https://github.com/abozhenok/dstask/tree/main/clients/node#readme)
+shows how to read a Python DataFrame as an Arrow table.
+
+## Performance
+
+On an Apple M3, dstask encoded a 100,000-row pandas DataFrame in 1.30 ms
+and decoded it in 0.65 ms. The payload was 3.66 MB. MessagePack produced
+a smaller 2.15 MB payload for the same data. These timings exclude network I/O.
+[Compare Arrow, JSON and MessagePack](https://github.com/abozhenok/dstask/tree/v0.2.1/benchmarks#readme)
+for three table sizes, peak memory and reproducible measurements.
 
 ## Guides
 

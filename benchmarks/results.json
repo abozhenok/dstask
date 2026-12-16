@@ -1,0 +1,267 @@
+{
+  "platform": "macOS-15.6.1-arm64-arm-64bit",
+  "python": "3.12.13",
+  "versions": {
+    "pandas": "3.1.2",
+    "numpy": "2.5.5",
+    "pyarrow": "26.0.1",
+    "msgspec": "0.23.0",
+    "memray": "1.21.0"
+  },
+  "arrow_pool": "system",
+  "trials": 7,
+  "results": [
+    {
+      "rows": 100,
+      "format": "dstask Arrow IPC",
+      "bytes": 5327,
+      "loops": 100,
+      "encode_us": 106.255,
+      "encode_samples_us": [
+        106.255,
+        104.752,
+        103.763,
+        109.965,
+        107.124,
+        106.618,
+        105.287
+      ],
+      "encode_peak_bytes": 32362,
+      "decode_us": 113.339,
+      "decode_samples_us": [
+        117.981,
+        102.65,
+        113.854,
+        113.339,
+        112.866,
+        113.288,
+        114.127
+      ],
+      "decode_peak_bytes": 24699
+    },
+    {
+      "rows": 100,
+      "format": "JSON",
+      "bytes": 2872,
+      "loops": 100,
+      "encode_us": 115.241,
+      "encode_samples_us": [
+        121.48,
+        115.241,
+        116.514,
+        114.607,
+        117.484,
+        113.461,
+        112.051
+      ],
+      "encode_peak_bytes": 24576,
+      "decode_us": 81.73,
+      "decode_samples_us": [
+        86.232,
+        85.791,
+        81.73,
+        80.533,
+        80.267,
+        81.004,
+        83.786
+      ],
+      "decode_peak_bytes": 28280
+    },
+    {
+      "rows": 100,
+      "format": "MessagePack",
+      "bytes": 2199,
+      "loops": 100,
+      "encode_us": 112.978,
+      "encode_samples_us": [
+        116.08,
+        114.165,
+        112.978,
+        111.529,
+        111.837,
+        112.03,
+        113.951
+      ],
+      "encode_peak_bytes": 24160,
+      "decode_us": 88.855,
+      "decode_samples_us": [
+        82.475,
+        84.086,
+        83.164,
+        121.859,
+        100.554,
+        106.411,
+        88.855
+      ],
+      "decode_peak_bytes": 28280
+    },
+    {
+      "rows": 10000,
+      "format": "dstask Arrow IPC",
+      "bytes": 367911,
+      "loops": 10,
+      "encode_us": 273.671,
+      "encode_samples_us": [
+        325.987,
+        273.671,
+        250.225,
+        286.279,
+        259.654,
+        250.163,
+        290.325
+      ],
+      "encode_peak_bytes": 901194,
+      "decode_us": 130.321,
+      "decode_samples_us": [
+        154.196,
+        119.696,
+        134.079,
+        130.321,
+        130.446,
+        116.804,
+        118.167
+      ],
+      "decode_peak_bytes": 272127
+    },
+    {
+      "rows": 10000,
+      "format": "JSON",
+      "bytes": 284887,
+      "loops": 10,
+      "encode_us": 4742.029,
+      "encode_samples_us": [
+        4868.821,
+        4742.567,
+        4742.029,
+        4740.017,
+        4723.012,
+        4720.129,
+        4940.512
+      ],
+      "encode_peak_bytes": 1776007,
+      "decode_us": 2786.162,
+      "decode_samples_us": [
+        2737.896,
+        2624.262,
+        2887.292,
+        3359.162,
+        3678.888,
+        2786.162,
+        2623.321
+      ],
+      "decode_peak_bytes": 2430510
+    },
+    {
+      "rows": 10000,
+      "format": "MessagePack",
+      "bytes": 215049,
+      "loops": 10,
+      "encode_us": 4720.021,
+      "encode_samples_us": [
+        4723.167,
+        4720.021,
+        4676.292,
+        4745.887,
+        4602.754,
+        4714.783,
+        5504.379
+      ],
+      "encode_peak_bytes": 1739435,
+      "decode_us": 2718.312,
+      "decode_samples_us": [
+        2713.158,
+        3137.375,
+        3326.463,
+        2849.058,
+        2680.054,
+        2525.508,
+        2718.312
+      ],
+      "decode_peak_bytes": 2430743
+    },
+    {
+      "rows": 100000,
+      "format": "dstask Arrow IPC",
+      "bytes": 3664159,
+      "loops": 1,
+      "encode_us": 1294.958,
+      "encode_samples_us": [
+        1294.958,
+        941.25,
+        1356.125,
+        3277.75,
+        2222.75,
+        1002.5,
+        962.667
+      ],
+      "encode_peak_bytes": 7867531,
+      "decode_us": 654.292,
+      "decode_samples_us": [
+        1166.666,
+        654.292,
+        1195.125,
+        627.0,
+        838.208,
+        448.0,
+        566.125
+      ],
+      "decode_peak_bytes": 2522957
+    },
+    {
+      "rows": 100000,
+      "format": "JSON",
+      "bytes": 2848387,
+      "loops": 1,
+      "encode_us": 49505.958,
+      "encode_samples_us": [
+        50137.875,
+        50194.584,
+        51782.125,
+        49133.0,
+        48479.666,
+        49505.958,
+        48479.333
+      ],
+      "encode_peak_bytes": 17892054,
+      "decode_us": 26070.958,
+      "decode_samples_us": [
+        26338.584,
+        25727.125,
+        28282.875,
+        26070.958,
+        25464.375,
+        25504.916,
+        26962.208
+      ],
+      "decode_peak_bytes": 23849558
+    },
+    {
+      "rows": 100000,
+      "format": "MessagePack",
+      "bytes": 2150059,
+      "loops": 1,
+      "encode_us": 45841.5,
+      "encode_samples_us": [
+        44440.542,
+        44390.083,
+        44633.875,
+        46800.875,
+        45841.5,
+        46256.875,
+        46264.25
+      ],
+      "encode_peak_bytes": 16491226,
+      "decode_us": 23974.875,
+      "decode_samples_us": [
+        24496.791,
+        23481.417,
+        23974.875,
+        24250.416,
+        24249.375,
+        23475.334,
+        23872.125
+      ],
+      "decode_peak_bytes": 23849558
+    }
+  ]
+}

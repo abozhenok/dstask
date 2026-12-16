@@ -1,0 +1,7 @@
+# Benchmark environment (CPython 3.12). Install from the repository root.
+.[frames]
+msgspec==0.23.0
+numpy==2.5.5
+pandas==3.1.2
+pyarrow==26.0.1
+memray==1.21.0

@@ -50,6 +50,10 @@ Run `python -m pytest` with both services configured for the full suite.
 
 ## Measure serialization
 
+The [DataFrame comparison](../benchmarks/README.md) includes the raw timing
+samples, memory measurements and pinned dependencies for Arrow IPC, JSON
+and MessagePack.
+
 Run `python -m benchmarks.codec` from the checkout after installation.
 It prints payload sizes and median encode and decode times in microseconds
 across five runs for scalar, structured, binary and table data. Network
@@ -129,5 +133,22 @@ identity token. No PyPI API token is needed.
 
 3. Check **Publish to PyPI** in Actions, approve the environment if
    required, and verify the uploaded files on PyPI.
+
+## Package the Node.js client
+
+Update the version in `clients/node/package.json` and its lock file. Keep
+the bundled Lua scripts and MIT license synchronized with the originals.
+CI compares them, installs the actual tarball in a clean project and tests
+Redis operations. From `clients/node` run
+
+```sh
+npm ci --ignore-scripts
+npm test
+npm pack --ignore-scripts
+```
+
+Review the file list, then publish the tested archive using your npm account.
+For version 0.2.1 the command is `npm publish ./dstask-0.2.1.tgz --access public`.
+The Python tag workflow publishes to PyPI only.
 
 [Two-worker walkthrough](README.md) · [API and migration](api.md)
