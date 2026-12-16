@@ -6,11 +6,11 @@ Pass variables and Apache Arrow tables between Node.js and Python via Redis
 or Valkey. Use Redis Streams for jobs that need retries and an audit trail.
 
 Use Node.js 22 or later. Install the client from the
-[0.3.0 release](https://github.com/abozhenok/dstask/releases/tag/v0.3.0)
+[0.3.1 release](https://github.com/abozhenok/dstask/releases/tag/v0.3.1)
 with npm.
 
 ```sh
-npm install https://github.com/abozhenok/dstask/releases/download/v0.3.0/dstask-0.3.0.tgz ioredis
+npm install https://github.com/abozhenok/dstask/releases/download/v0.3.1/dstask-0.3.1.tgz ioredis
 ```
 
 Save this as `example.mjs` and run `node example.mjs` with Redis on localhost
@@ -76,7 +76,7 @@ write compressed values. The same `transfer` option works with `XCom` and
 inside `transfer` for a stream. Node applies zlib to the whole payload only
 when it saves bytes. The default `minBytes` is 65536. Choose Zstandard or
 uncompressed IPC on Python writers. The stock Node client does not decode
-LZ4 or Parquet. [Wire details and examples](https://github.com/abozhenok/dstask/blob/v0.3.0/docs/transfers.md).
+LZ4 or Parquet. [Wire details and examples](https://github.com/abozhenok/dstask/blob/v0.3.1/docs/transfers.md).
 
 ## Behavior and supported types
 
@@ -121,7 +121,7 @@ for delivery guarantees, audit gaps and retention.
 
 ## Benchmarks
 
-[Compare Arrow, JSON and MessagePack](https://github.com/abozhenok/dstask/tree/v0.3.0/benchmarks#readme)
+[Compare Arrow, JSON and MessagePack](https://github.com/abozhenok/dstask/tree/v0.3.1/benchmarks#readme)
 for pandas serialization time, peak allocation and payload size. These results
 measure the Python side of a DataFrame exchange.
 

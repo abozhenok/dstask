@@ -2,7 +2,7 @@
 
 # dstask
 
-[![Latest PyPI version](https://img.shields.io/pypi/v/dstask.svg?label=latest)](https://pypi.org/project/dstask/)
+[![Latest PyPI version](https://img.shields.io/pypi/v/dstask?label=latest)](https://pypi.org/project/dstask/)
 [![CI](https://github.com/abozhenok/dstask/actions/workflows/ci.yml/badge.svg)](https://github.com/abozhenok/dstask/actions/workflows/ci.yml)
 [![Python test coverage](https://raw.githubusercontent.com/abozhenok/dstask/coverage/coverage.svg)](https://github.com/abozhenok/dstask/blob/coverage/README.md)
 [![MIT License](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/abozhenok/dstask/blob/main/LICENSE)
@@ -84,7 +84,7 @@ of at least 64 KiB. It tries fast zlib on large JSON and binary values
 and keeps the smaller encoding. Small values skip compression.
 Choose `compression="lz4"` for faster reads on Python workers or
 `table_format="parquet"` for a compact Parquet file.
-[Compare formats and client support](https://github.com/abozhenok/dstask/blob/v0.3.0/docs/transfers.md).
+[Compare formats and client support](https://github.com/abozhenok/dstask/blob/v0.3.1/docs/transfers.md).
 
 ## Connect separate workers
 
@@ -119,7 +119,7 @@ before using it in production.
 With Node.js 22 or later, install the versioned client archive and Redis driver.
 
 ```sh
-npm install https://github.com/abozhenok/dstask/releases/download/v0.3.0/dstask-0.3.0.tgz ioredis
+npm install https://github.com/abozhenok/dstask/releases/download/v0.3.1/dstask-0.3.1.tgz ioredis
 ```
 
 Import `Exchange` and `XCom` from `dstask` and `RedisQueue` from
@@ -157,7 +157,7 @@ cache, queue and network I/O. Bytes count the uncompressed payload. Each
 peak shows the live memory allocated during one separately profiled call,
 including the result.
 
-[Reproduce the benchmark](https://github.com/abozhenok/dstask/tree/v0.2.1/benchmarks#reproduce)
+[Reproduce the benchmark](https://github.com/abozhenok/dstask/tree/v0.3.1/benchmarks#reproduce)
 · [Raw measurements and library versions](https://github.com/abozhenok/dstask/blob/v0.2.1/benchmarks/results.json)
 
 ### Compression on one million rows
@@ -179,7 +179,7 @@ the smallest payload and took the longest to encode.
 
 Measured separately with dstask 0.3.0 on the same Apple M3 and Python version.
 These measurements include pandas conversion and exclude network time.
-[Full comparison and reproduction steps](https://github.com/abozhenok/dstask/tree/v0.3.0/benchmarks#compression)
+[Full comparison and reproduction steps](https://github.com/abozhenok/dstask/tree/v0.3.1/benchmarks#compression)
 · [Raw compression measurements](https://github.com/abozhenok/dstask/blob/v0.3.0/benchmarks/transfers.json)
 
 ## Guides
