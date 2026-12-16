@@ -5,11 +5,12 @@
 Pass variables and Apache Arrow tables between Node.js and Python via Redis
 or Valkey. Use Redis Streams for jobs that need retries and an audit trail.
 
-Install with Node.js 22 or later from the [npm registry](https://www.npmjs.com/package/dstask)
-or use the [versioned archive](https://github.com/abozhenok/dstask/releases/tag/v0.2.1).
+Use Node.js 22 or later. Install the client from the
+[0.2.1 release](https://github.com/abozhenok/dstask/releases/tag/v0.2.1)
+with npm.
 
 ```sh
-npm install dstask ioredis
+npm install https://github.com/abozhenok/dstask/releases/download/v0.2.1/dstask-0.2.1.tgz ioredis
 ```
 
 Save this as `example.mjs` and run `node example.mjs` with Redis on localhost
