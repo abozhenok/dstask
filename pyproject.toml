@@ -1,37 +1,60 @@
+[build-system]
+requires = ["setuptools>=77.0.3"]
+build-backend = "setuptools.build_meta"
+
 [project]
 name = "dstask"
-version = "0.0.1"
-description = "Python functions can be decorated to push/pull arguments from supported data-stores"
+version = "0.1.0"
+description = "Share Python values and pandas DataFrames between tasks through a cache"
 readme = "README.md"
-requires-python = ">=3.7"
-license = {file = "LICENSE.txt"}
-keywords = ["python", "distributed-systems", "redis", "task", "workflow"]
-authors = [
-    {name = "Artemiy Bozhenok"}
-]
-maintainers = [
-    {name = "Artemiy Bozhenok"}
-]
+requires-python = ">=3.10"
+license = "MIT"
+license-files = ["LICENSE"]
+keywords = ["distributed-systems", "redis", "memcached", "dataframe", "workflow"]
+authors = [{name = "Artemiy Bozhenok"}]
+maintainers = [{name = "Artemiy Bozhenok"}]
 classifiers = [
     "Intended Audience :: Developers",
     "Topic :: Software Development :: Distributed Systems",
-    "License :: OSI Approved :: MIT License",
-    "Programming Language :: Python :: 3",
-    "Programming Language :: Python :: 3.7",
-    "Programming Language :: Python :: 3.8",
-    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3 :: Only",
     "Programming Language :: Python :: 3.10",
     "Programming Language :: Python :: 3.11",
-    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+]
+dependencies = ["redis>=5.0.1"]
+
+[project.optional-dependencies]
+frames = ["pandas>=2", "pyarrow>=15"]
+memcached = ["pymemcache>=4"]
+dev = [
+    "build>=1.2",
+    "pytest>=8",
+    "pytest-asyncio>=0.24",
+    "pytest-cov>=5",
+    "ruff>=0.11",
+    "twine>=6",
 ]
 
 [project.urls]
-"Homepage" = "https://github.com/abozhenok/dstask"
-"Bug Reports" = "https://github.com/abozhenok/dstask/issues"
+Homepage = "https://github.com/abozhenok/dstask"
+Documentation = "https://github.com/abozhenok/dstask/tree/main/docs"
+Issues = "https://github.com/abozhenok/dstask/issues"
 
-[tool.setuptools.dynamic]
-dependencies = {file = ["requirements.txt"]}
+[tool.setuptools.packages.find]
+include = ["dstask", "dstask.*"]
 
-[build-system]
-requires = ["setuptools>=61.0", "wheel"]
-build-backend = "setuptools.build_meta"
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "--strict-markers --strict-config"
+asyncio_mode = "strict"
+asyncio_default_fixture_loop_scope = "function"
+markers = ["integration: uses a live cache service"]
+
+[tool.ruff.lint]
+extend-select = ["I"]
+
+[tool.coverage.run]
+branch = true
+source = ["dstask"]
