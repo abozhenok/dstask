@@ -104,13 +104,38 @@ jobs:
       - run: npm ci --prefix clients/node --ignore-scripts
       - run: npm test --prefix clients/node
       - run: python -m pip install -r requirements.txt
-      - name: Exercise cache, queue and audit operations with Python and Node workers
-        run: python -m pytest tests/integration -v --junitxml=integration.xml
+      - name: Exercise all Python tests with live services and Node workers
+        run: |
+          python -m pytest tests -v --cov --cov-report=term-missing --cov-report=xml --cov-fail-under=95 --junitxml=integration.xml
+          python -m coverage report --format=markdown --show-missing >> "$GITHUB_STEP_SUMMARY"
+      - name: Generate the Python coverage badge and per-file report
+        if: matrix.cli == 'redis-cli'
+        run: |
+          python -m pip install 'genbadge[coverage]==1.1.3'
+          genbadge coverage --local -i coverage.xml -o coverage.svg
+          {
+            echo '# Python test coverage'
+            echo
+            echo "Line and branch coverage for [the full test run](https://github.com/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID) on [${GITHUB_SHA:0:7}](https://github.com/$GITHUB_REPOSITORY/commit/$GITHUB_SHA)."
+            echo
+            python -m coverage report --format=markdown --show-missing
+          } > report.md
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: matrix.cli == 'redis-cli'
+        with:
+          name: coverage-badge
+          path: |
+            coverage.svg
+            report.md
+          if-no-files-found: error
+          retention-days: 7
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
           name: integration-node-${{ matrix.node }}
-          path: integration.xml
+          path: |
+            integration.xml
+            coverage.xml
           retention-days: 7
 
   package:
