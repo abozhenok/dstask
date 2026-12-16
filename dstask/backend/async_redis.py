@@ -1,21 +1,39 @@
-from redis.asyncio import Redis as AsyncRedis
 from typing import Any
+
+from redis.asyncio import Redis as AsyncRedis
+
+from .redis import _redis_client
 from .xcom_backend import XcomBackend
 
 
 class AsyncRedisBackend(XcomBackend):
-    def __init__(self, host: str = None, port: int = None, db: int = None):
-        super().__init__()
-        self.redis = AsyncRedis(host=host, port=port, db=db)
+    """Async Redis in binary mode. Await teardown to close owned clients."""
+
+    def __init__(
+        self,
+        host: str | None = None,
+        port: int | None = None,
+        db: int | str | None = None,
+        *,
+        url: str | None = None,
+        client: AsyncRedis | None = None,
+        ttl: int | None = None,
+        codec=None,
+    ):
+        super().__init__(ttl=ttl, codec=codec)
+        self._owns_client = client is None
+        self.redis = _redis_client(AsyncRedis, host, port, db, url, client)
 
     async def push(self, key: str, value: Any) -> None:
-        await self.redis.set(key, self.to_bytes(value))
+        if not await self.redis.set(key, self.to_bytes(value), ex=self.ttl):
+            raise RuntimeError(f"Redis did not store {key!r}")
 
     async def pull(self, key: str) -> Any:
-        value = await self.redis.get(key)
-        if value is None:
-            raise Exception(f"Failed to find key: {key}")
-        return self.from_bytes(value)
+        return self._decode(key, await self.redis.get(key))
 
-    def teardown(self):
-        self.redis.close()
+    async def delete(self, key: str) -> bool:
+        return bool(await self.redis.delete(key))
+
+    async def teardown(self) -> None:
+        if self._owns_client:
+            await self.redis.aclose()

@@ -1,0 +1,100 @@
+# Tests and releases
+
+## Set up a checkout
+
+From the repository root, use Python 3.10 or newer.
+
+```sh
+python3 -m venv .venv
+. .venv/bin/activate
+python -m pip install -r requirements.txt
+ruff check .
+ruff format --check .
+python -m pytest tests/unit --cov --cov-report=term-missing --cov-fail-under=95
+```
+
+The unit suite runs without network services. It covers parameter binding,
+cache keys, cancellation, serialization, expiry, client ownership and async
+calls. For the minimum dependency combination, use a fresh Python 3.10
+environment and add `-c tests/minimum.txt` to the install command.
+
+## Run live integration tests
+
+Use disposable servers. The tests spawn workers, write keys under unique
+IDs with short TTLs, and never flush the whole cache.
+
+```sh
+docker run --rm -d --name dstask-redis -p 127.0.0.1:6379:6379 redis:7-alpine
+docker run --rm -d --name dstask-memcached -p 127.0.0.1:11211:11211 memcached:1.6-alpine
+export DSTASK_REDIS_URL=redis://127.0.0.1:6379/0
+export DSTASK_MEMCACHED_HOST=127.0.0.1
+export DSTASK_MEMCACHED_PORT=11211
+python -m pytest tests/integration -v
+docker stop dstask-redis dstask-memcached
+```
+
+If services already exist, use the exports with their addresses and skip
+the Docker commands. A missing URL or host skips that service's tests.
+A configured server that cannot be reached fails the tests.
+Run `python -m pytest` with both services configured for the full suite.
+
+## CI
+
+[CI](../.github/workflows/ci.yml) runs on branch pushes, pull requests
+and manual dispatch. It checks formatting and lint, runs unit tests on
+Python 3.10–3.14 with a 95% combined line and branch coverage threshold,
+and runs live Redis and Memcached integration tests. GitHub Actions keeps
+the JUnit and coverage reports for seven days.
+
+After those checks pass, CI builds the source distribution and wheel,
+validates them with Twine, installs the wheel in a clean environment
+and exercises the base package without extras. To check distributions
+locally, start with a clean `dist/` directory and run
+
+```sh
+python -m build
+python -m twine check --strict dist/*
+```
+
+## Publish a release
+
+[The release workflow](../.github/workflows/python-publish.yml) runs
+only on pushed `v*` tags. Normal branch pushes and pull requests do not
+publish. It reruns CI on the tagged commit, checks that the commit is in
+`main` history and compares the tag with the version in the installed
+wheel. A separate job uploads the tested distributions using a short-lived
+identity token. No PyPI API token is needed.
+
+### One-time configuration
+
+1. In GitHub repository settings, create the `pypi` environment. Limit it
+   to release tags matching `v*`. Add required reviewers if desired.
+2. In PyPI, configure a [Trusted Publisher](https://docs.pypi.org/trusted-publishers/).
+   For the first release use a pending publisher. For an existing package,
+   use the project's publishing settings.
+
+| PyPI field | Value |
+| --- | --- |
+| Project | `dstask` |
+| GitHub owner | `abozhenok` |
+| Repository | `dstask` |
+| Workflow filename | `python-publish.yml` |
+| Environment | `pypi` |
+
+### Release steps
+
+1. Set an unused version in `pyproject.toml`. Merge it into `main` and
+   confirm CI passed on the desired commit.
+2. When ready to publish, tag that commit. For version `0.1.0` run
+
+   ```sh
+   git switch main
+   git pull --ff-only
+   git tag -a v0.1.0 -m "Release 0.1.0"
+   git push origin v0.1.0
+   ```
+
+3. Check **Publish to PyPI** in Actions, approve the environment if
+   required, and verify the uploaded files on PyPI.
+
+[Two-worker walkthrough](README.md) · [API and migration](api.md)
