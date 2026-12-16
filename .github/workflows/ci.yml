@@ -67,22 +67,23 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - image: redis:7-alpine
+          - image: library/redis:7-alpine
             cli: redis-cli
             node: '22'
           - image: valkey/valkey:8-alpine
             cli: valkey-cli
             node: '24'
+    # Pull the same public images without relying on the runner's Docker Hub login.
     services:
       redis:
-        image: ${{ matrix.image }}
+        image: mirror.gcr.io/${{ matrix.image }}
         ports:
           - 6379:6379
         options: >-
           --health-cmd "${{ matrix.cli }} ping" --health-interval 2s
           --health-timeout 3s --health-retries 10
       memcached:
-        image: memcached:1.6-alpine
+        image: mirror.gcr.io/library/memcached:1.6-alpine
         ports:
           - 11211:11211
     env:
