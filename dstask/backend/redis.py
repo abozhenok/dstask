@@ -1,3 +1,4 @@
+from collections.abc import Iterable, Mapping
 from typing import Any
 
 from redis import Redis
@@ -17,6 +18,11 @@ def _redis_client(factory, host, port, db, url, client):
         port=6379 if port is None else port,
         db=0 if db is None else db,
     )
+
+
+def _check_writes(replies, count):
+    if len(replies) != count or not all(reply is True for reply in replies):
+        raise RuntimeError("Redis did not acknowledge every write")
 
 
 class RedisBackend(XcomBackend):
@@ -43,6 +49,24 @@ class RedisBackend(XcomBackend):
 
     def pull(self, key: str) -> Any:
         return self._decode(key, self.redis.get(key))
+
+    def push_many(self, mapping: Mapping[str, Any]) -> None:
+        if not mapping:
+            return
+        with self.redis.pipeline(transaction=False) as pipeline:
+            for key, value in mapping.items():
+                pipeline.set(key, self.to_bytes(value), ex=self.ttl)
+            _check_writes(pipeline.execute(), len(mapping))
+
+    def pull_many(self, keys: Iterable[str]) -> dict[str, Any]:
+        names = list(dict.fromkeys(keys))
+        if not names:
+            return {}
+        values = self.redis.mget(names)
+        return {
+            key: self._decode(key, data)
+            for key, data in zip(names, values, strict=True)
+        }
 
     def delete(self, key: str) -> bool:
         return bool(self.redis.delete(key))

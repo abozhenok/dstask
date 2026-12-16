@@ -234,7 +234,8 @@ async def test_async_backend_can_inherit_default_teardown():
 @pytest.mark.asyncio
 async def test_async_exchange_and_task_results():
     backend = AsyncMock()
-    backend.pull.side_effect = [1, 2, 3, 4]
+    backend.pull_many.return_value = {"dstask:v1:run:a": 1, "dstask:v1:run:b": 2}
+    backend.pull.side_effect = [3, 4]
     exchange = AsyncXCom(backend, "run")
     await exchange.return_data(a=1, b=2)
     assert await exchange.pull_arguments(["a", "b"]) == (1, 2)

@@ -21,7 +21,17 @@ environment and add `-c tests/minimum.txt` to the install command.
 ## Run live integration tests
 
 Use disposable servers. The tests spawn workers, write keys under unique
-IDs with short TTLs, and never flush the whole cache.
+IDs and never flush the whole cache. Cache entries have short TTLs.
+The queue tests explicitly delete their own stream keys. To include
+cross-language checks, install Node.js 22+ and run
+
+```sh
+npm ci --prefix clients/node --ignore-scripts
+npm test --prefix clients/node
+export DSTASK_NODE_TESTS=1
+```
+
+Start the services and run the integration tests.
 
 ```sh
 docker run --rm -d --name dstask-redis -p 127.0.0.1:6379:6379 redis:7-alpine
@@ -38,13 +48,24 @@ the Docker commands. A missing URL or host skips that service's tests.
 A configured server that cannot be reached fails the tests.
 Run `python -m pytest` with both services configured for the full suite.
 
+## Measure serialization
+
+Run `python -m benchmarks.codec` from the checkout after installation.
+It prints payload sizes and median encode and decode times in microseconds
+across five runs for scalar, structured, binary and table data. Network
+time is excluded. Compare runs on the same host and interpreter.
+For remote caches, batch calls reduce network round trips independently
+of serialization time.
+
 ## CI
 
 [CI](../.github/workflows/ci.yml) runs on branch pushes, pull requests
 and manual dispatch. It checks formatting and lint, runs unit tests on
 Python 3.10–3.14 with a 95% combined line and branch coverage threshold,
-and runs live Redis and Memcached integration tests. GitHub Actions keeps
-the JUnit and coverage reports for seven days.
+and runs integration tests with Redis 7 and Valkey 8, each alongside
+Memcached and SQLite. The two jobs also verify the Node.js client on
+Node 22 and 24, including Python-to-Node queue recovery and audit events.
+GitHub Actions keeps the JUnit and coverage reports for seven days.
 
 After those checks pass, CI builds the source distribution and wheel,
 validates them with Twine, installs the wheel in a clean environment
@@ -67,7 +88,7 @@ identity token. No PyPI API token is needed.
 
 ### One-time configuration
 
-1. In GitHub repository settings, create the `pypi` environment. Limit it
+1. In GitHub repository settings, verify the `pypi` environment is limited
    to release tags matching `v*`. Add required reviewers if desired.
 2. In PyPI, configure a [Trusted Publisher](https://docs.pypi.org/trusted-publishers/).
    For the first release use a pending publisher. For an existing package,
@@ -85,13 +106,13 @@ identity token. No PyPI API token is needed.
 
 1. Set an unused version in `pyproject.toml`. Merge it into `main` and
    confirm CI passed on the desired commit.
-2. When ready to publish, tag that commit. For version `0.1.0` run
+2. When ready to publish, tag that commit. For version `0.2.0` run
 
    ```sh
    git switch main
    git pull --ff-only
-   git tag -a v0.1.0 -m "Release 0.1.0"
-   git push origin v0.1.0
+   git tag -a v0.2.0 -m "Release 0.2.0"
+   git push origin v0.2.0
    ```
 
 3. Check **Publish to PyPI** in Actions, approve the environment if

@@ -131,3 +131,4 @@ dmypy.json
 # Editor and linter state
 .idea/
 .ruff_cache/
+node_modules/

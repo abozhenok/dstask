@@ -1,8 +1,9 @@
+from collections.abc import Iterable, Mapping
 from typing import Any
 
 from redis.asyncio import Redis as AsyncRedis
 
-from .redis import _redis_client
+from .redis import _check_writes, _redis_client
 from .xcom_backend import XcomBackend
 
 
@@ -30,6 +31,24 @@ class AsyncRedisBackend(XcomBackend):
 
     async def pull(self, key: str) -> Any:
         return self._decode(key, await self.redis.get(key))
+
+    async def push_many(self, mapping: Mapping[str, Any]) -> None:
+        if not mapping:
+            return
+        async with self.redis.pipeline(transaction=False) as pipeline:
+            for key, value in mapping.items():
+                pipeline.set(key, self.to_bytes(value), ex=self.ttl)
+            _check_writes(await pipeline.execute(), len(mapping))
+
+    async def pull_many(self, keys: Iterable[str]) -> dict[str, Any]:
+        names = list(dict.fromkeys(keys))
+        if not names:
+            return {}
+        values = await self.redis.mget(names)
+        return {
+            key: self._decode(key, data)
+            for key, data in zip(names, values, strict=True)
+        }
 
     async def delete(self, key: str) -> bool:
         return bool(await self.redis.delete(key))

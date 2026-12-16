@@ -1,0 +1,21 @@
+{
+  "name": "dstask",
+  "version": "0.2.0",
+  "private": true,
+  "description": "Exchange values and Apache Arrow tables with dstask Python workers over Redis",
+  "type": "module",
+  "exports": {
+    ".": "./index.js",
+    "./queue.js": "./queue.js",
+    "./codec.js": "./codec.js"
+  },
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "test": "node --test",
+    "example": "node example.js"
+  },
+  "dependencies": {
+    "apache-arrow": "^21.1.0",
+    "ioredis": "^5.8.2"
+  }
+}

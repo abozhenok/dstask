@@ -6,7 +6,7 @@ from uuid import UUID
 
 import pytest
 
-from dstask.codec import Codec, CodecError
+from dstask.codec import ArrowCodec, Codec, CodecError
 
 
 @pytest.mark.parametrize(
@@ -88,6 +88,8 @@ def test_unsupported_types_and_non_string_keys_raise():
         b'dstask:1:json:["date","nope"]',
         b'dstask:1:json:["decimal","nope"]',
         b'dstask:1:json:["tuple","nope"]',
+        b'dstask:1:json:["float","3.14"]',
+        b'dstask:1:json:["timestamp","now"]',
         b'dstask:1:json:["uuid",42]',
         b'dstask:1:json:[[],"42"]',
     ],
@@ -117,6 +119,7 @@ def test_dataframe_scalars_preserve_timestamps_and_normalize_numeric_types():
     assert result[1] is pd.NaT
     assert result[2:] == (5, 1.25, True)
     assert tuple(map(type, result[2:])) == (int, float, bool)
+    assert Codec.loads(Codec.dumps(np.float32("inf"))) == math.inf
     with pytest.raises(CodecError):
         Codec.dumps(np.complex128(1j))
 
@@ -148,6 +151,11 @@ def test_arrow_failures_are_not_retried_as_another_format():
         Codec.dumps(pd.DataFrame({"item": [object()]}))
     with pytest.raises(CodecError, match="Invalid dstask Arrow"):
         Codec.loads(b"dstask:1:arrow:123")
+    payload = Codec.dumps(pd.DataFrame({"value": [1, 2]}))
+    header = b"dstask:1:arrow:"
+    schema_size = int.from_bytes(payload[len(header) + 4 : len(header) + 8], "little")
+    with pytest.raises(CodecError, match="Invalid dstask Arrow"):
+        Codec.loads(payload[: len(header) + 8 + schema_size])
 
 
 def test_bad_arrow_metadata_raises_codec_error():
@@ -159,3 +167,21 @@ def test_bad_arrow_metadata_raises_codec_error():
         writer.write_table(table)
     with pytest.raises(CodecError, match="Invalid dstask Arrow"):
         Codec.loads(b"dstask:1:arrow:" + output.getvalue())
+
+
+def test_arrow_workers_keep_schema_and_skip_conversion(monkeypatch):
+    pd = pytest.importorskip("pandas")
+    pa = pytest.importorskip("pyarrow")
+    frame = pd.DataFrame({"points": [5, 8]}, index=pd.Index(["x", "y"], name="id"))
+    table = ArrowCodec.loads(Codec.dumps(frame))
+    assert isinstance(table, pa.Table)
+    assert table.equals(pa.Table.from_pandas(frame), check_metadata=True)
+    pd.testing.assert_frame_equal(Codec.loads(ArrowCodec.dumps(table)), frame)
+    assert ArrowCodec.loads(ArrowCodec.dumps({"a": 1})) == {"a": 1}
+
+    def fail(*args):
+        raise OSError("writer failure")
+
+    monkeypatch.setattr(pa.ipc, "new_stream", fail)
+    with pytest.raises(CodecError, match="Cannot encode Arrow table"):
+        ArrowCodec.dumps(table)
