@@ -155,6 +155,11 @@ jobs:
           python -m pip install build twine
           python -m build
           python -m twine check --strict dist/*
+      - name: Verify MIT license in both distributions
+        run: |
+          unzip -p dist/*.whl '*/licenses/LICENSE' | cmp LICENSE -
+          tar -xOzf dist/*.tar.gz --wildcards '*/LICENSE' | cmp LICENSE -
+          unzip -p dist/*.whl '*/METADATA' | grep -Fx 'License-Expression: MIT'
       - name: Smoke test the installed wheel without optional packages
         run: |
           python -m venv "$RUNNER_TEMP/smoke"
