@@ -103,11 +103,35 @@ shows how to read a Python DataFrame as an Arrow table.
 
 ## Performance
 
-On an Apple M3, dstask encoded a 100,000-row pandas DataFrame in 1.30 ms
-and decoded it in 0.65 ms. The payload was 3.66 MB. MessagePack produced
-a smaller 2.15 MB payload for the same data. These timings exclude network I/O.
-[Compare Arrow, JSON and MessagePack](https://github.com/abozhenok/dstask/tree/v0.2.1/benchmarks#readme)
-for three table sizes, peak memory and reproducible measurements.
+For **100,000 rows**, dstask's Arrow IPC path took **1.295 ms to encode**
+and **0.654 ms to decode** a pandas DataFrame. JSON took 49.506 ms and
+26.071 ms respectively. MessagePack used **41% fewer bytes** than Arrow
+at this size. At 100 rows, JSON decoded fastest.
+
+| Rows | Format | Bytes | Encode µs | Decode µs | Encode peak KiB | Decode peak KiB |
+|---:|:---|---:|---:|---:|---:|---:|
+| 100 | dstask Arrow IPC | 5,327 | 106.3 | 113.3 | 31.6 | 24.1 |
+| 100 | JSON | 2,872 | 115.2 | 81.7 | 24.0 | 27.6 |
+| 100 | MessagePack | 2,199 | 113.0 | 88.9 | 23.6 | 27.6 |
+| 10,000 | dstask Arrow IPC | 367,911 | 273.7 | 130.3 | 880.1 | 265.7 |
+| 10,000 | JSON | 284,887 | 4,742.0 | 2,786.2 | 1,734.4 | 2,373.5 |
+| 10,000 | MessagePack | 215,049 | 4,720.0 | 2,718.3 | 1,698.7 | 2,373.8 |
+| 100,000 | dstask Arrow IPC | 3,664,159 | 1,295.0 | 654.3 | 7,683.1 | 2,463.8 |
+| 100,000 | JSON | 2,848,387 | 49,506.0 | 26,071.0 | 17,472.7 | 23,290.6 |
+| 100,000 | MessagePack | 2,150,059 | 45,841.5 | 23,974.9 | 16,104.7 | 23,290.6 |
+
+We measured dstask 0.2.1 on an Apple M3 with CPython 3.12.13. Each format
+preserved the values and types of the same five-column orders table.
+The JSON and MessagePack comparisons include converting
+the columns to lists and rebuilding the DataFrame.
+
+Times are medians of seven warmed trials in microseconds (µs), excluding
+cache, queue and network I/O. Bytes count the uncompressed payload. Each
+peak shows the live memory allocated during one separately profiled call,
+including the result.
+
+[Reproduce the benchmark](https://github.com/abozhenok/dstask/tree/v0.2.1/benchmarks#reproduce)
+· [Raw measurements and library versions](https://github.com/abozhenok/dstask/blob/v0.2.1/benchmarks/results.json)
 
 ## Guides
 

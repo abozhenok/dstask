@@ -1,7 +1,7 @@
 # DataFrame serialization benchmarks
 
-On a 100,000-row orders table, dstask's Arrow path took **1.30 ms to encode**
-and **0.65 ms to decode**. MessagePack used **41% fewer bytes** than Arrow.
+On a 100,000-row orders table, dstask's Arrow path took **1.295 ms to encode**
+and **0.654 ms to decode**. MessagePack used **41% fewer bytes** than Arrow.
 At 100 rows JSON decoded fastest. If the network or a cache entry limit is
 the bottleneck, check the byte count before choosing a representation.
 
