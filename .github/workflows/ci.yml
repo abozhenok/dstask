@@ -103,11 +103,27 @@ jobs:
           node-version: ${{ matrix.node }}
       - run: npm ci --prefix clients/node --ignore-scripts
       - run: npm test --prefix clients/node
+      - name: Install and exercise the npm tarball outside the checkout
+        working-directory: clients/node
+        run: |
+          consumer=$(mktemp -d)
+          npm pack --ignore-scripts --pack-destination "$consumer"
+          cp smoke.mjs "$consumer/"
+          cd "$consumer"
+          npm install --ignore-scripts --no-audit --no-fund ./dstask-*.tgz ioredis@5
+          node smoke.mjs
       - run: python -m pip install -r requirements.txt
       - name: Exercise all Python tests with live services and Node workers
         run: |
           python -m pytest tests -v --cov --cov-report=term-missing --cov-report=xml --cov-fail-under=95 --junitxml=integration.xml
           python -m coverage report --format=markdown --show-missing >> "$GITHUB_STEP_SUMMARY"
+      - name: Check the allocation profiler on a small DataFrame
+        if: matrix.cli == 'redis-cli'
+        env:
+          ARROW_DEFAULT_MEMORY_POOL: system
+        run: |
+          python -m pip install memray==1.21.0
+          python -m benchmarks.frames --memory --rows 100 --trials 1
       - name: Generate the Python coverage badge and per-file report
         if: matrix.cli == 'redis-cli'
         run: |
@@ -173,7 +189,7 @@ jobs:
       - name: Verify MIT license in both distributions
         run: |
           unzip -p dist/*.whl '*/licenses/LICENSE' | cmp LICENSE -
-          tar -xOzf dist/*.tar.gz --wildcards '*/LICENSE' | cmp LICENSE -
+          tar -xOzf dist/*.tar.gz --wildcards --no-wildcards-match-slash '*/LICENSE' | cmp LICENSE -
           unzip -p dist/*.whl '*/METADATA' | grep -Fx 'License-Expression: MIT'
       - name: Smoke test the installed wheel without optional packages
         run: |

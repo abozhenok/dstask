@@ -3,3 +3,6 @@ recursive-include tests *.py *.txt
 include requirements.txt
 include benchmarks/*.py
 include clients/node/*.js clients/node/*.json clients/node/README.md
+include clients/node/smoke.mjs clients/node/LICENSE clients/node/lua/*.lua
+include docs/assets/*.png
+include benchmarks/*.md benchmarks/*.txt benchmarks/*.json

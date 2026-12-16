@@ -1,19 +1,38 @@
+![dstask courier bird carrying a parcel](https://raw.githubusercontent.com/abozhenok/dstask/main/docs/assets/dstask.png)
+
 # dstask for Node.js
 
-Use Node.js 22+ with Redis and a Python worker on the same Redis database. From the repository root, try the self-contained [example](example.js) against a local Redis server.
+Pass variables and Apache Arrow tables between Node.js and Python via Redis
+or Valkey. Use Redis Streams for jobs that need retries and an audit trail.
+
+Install with Node.js 22 or later from the [npm registry](https://www.npmjs.com/package/dstask)
+or use the [versioned archive](https://github.com/abozhenok/dstask/releases/tag/v0.2.1).
 
 ```sh
-cd clients/node
-npm ci --ignore-scripts
-export DSTASK_REDIS_URL=redis://127.0.0.1:6379/0
-npm run example
+npm install dstask ioredis
 ```
 
-The example creates two unique keys, prints a total of 16, and lets both keys expire after 60 seconds.
+Save this as `example.mjs` and run `node example.mjs` with Redis on localhost
+or set `DSTASK_REDIS_URL` to your Redis endpoint.
+
+```js
+import { Redis } from "ioredis";
+import { Exchange } from "dstask";
+
+const redis = new Redis(process.env.DSTASK_REDIS_URL ?? "redis://127.0.0.1:6379/0");
+const cache = new Exchange(redis, { ttl: 60 });
+try {
+  await cache.putMany({ units: 5, price: 4 });
+  const { units, price } = await cache.getMany(["units", "price"]);
+  console.log(units * price); // 20
+} finally {
+  redis.disconnect();
+}
+```
 
 ## Read a DataFrame from Python
 
-Install Python's `dstask[frames]` extra. Run this producer first with the same `DSTASK_REDIS_URL`.
+Install [Python's dstask](https://pypi.org/project/dstask/) with `python -m pip install 'dstask[frames]'`. Set `DSTASK_REDIS_URL` on both workers and run the Python producer first.
 
 ```python
 import os
@@ -27,11 +46,11 @@ finally:
     cache.clean_up()
 ```
 
-Save the consumer as an ES module beside `index.js`. The caller owns the ioredis connection.
+Save the consumer as `consumer.mjs` in your Node.js project. The caller owns the ioredis connection.
 
 ```js
 import { Redis } from "ioredis";
-import { Exchange } from "./index.js";
+import { Exchange } from "dstask";
 
 const redis = new Redis(process.env.DSTASK_REDIS_URL);
 const cache = new Exchange(redis, { ttl: 300 });
@@ -60,14 +79,13 @@ Only share a Redis database with trusted writers. Use `rediss://` for TLS where 
 
 ## Process queued work
 
-Run from this checkout. The queue uses the same
-[Lua scripts](../../dstask/lua) as Python, so keep `dstask/lua` alongside
-`clients/node` when deploying. With the same Redis endpoint, queue name and
-consumer group, either language can send or process the job.
+The npm package bundles the queue's Lua scripts. With the same Redis
+endpoint, queue name and consumer group, either language can send or
+process the job.
 
 ```js
 import { Redis } from "ioredis";
-import { RedisQueue } from "./queue.js";
+import { RedisQueue } from "dstask/queue.js";
 
 const redis = new Redis(process.env.DSTASK_REDIS_URL);
 const jobs = new RedisQueue(redis, "orders");
@@ -86,12 +104,18 @@ try {
 
 Use a unique consumer name per live worker. To retry a stalled delivery,
 call `await jobs.reclaim("node-2", { minIdleMs: 60000 })` and process and
-acknowledge the returned job. Read the [queue guide](../../docs/queue.md)
+acknowledge the returned job. Read the [queue guide](https://github.com/abozhenok/dstask/blob/main/docs/queue.md)
 for delivery guarantees, audit gaps and retention.
+
+## Benchmarks
+
+[Compare Arrow, JSON and MessagePack](https://github.com/abozhenok/dstask/tree/v0.2.1/benchmarks#readme)
+for pandas serialization time, peak allocation and payload size. These results
+measure the Python side of a DataFrame exchange.
 
 ## Tests
 
-Run `npm test` here for the Node unit tests. From the repository root, use the Python development and frame extras and run the interoperability test with Redis.
+In the [repository](https://github.com/abozhenok/dstask), run `npm ci --ignore-scripts` and `npm test` from `clients/node` for the Node unit tests. From the repository root, use the Python development and frame extras and run the interoperability test with Redis.
 
 ```sh
 DSTASK_NODE_TESTS=1 DSTASK_REDIS_URL=redis://127.0.0.1:6379/0 \

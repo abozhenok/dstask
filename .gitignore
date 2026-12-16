@@ -132,3 +132,6 @@ dmypy.json
 .idea/
 .ruff_cache/
 node_modules/
+clients/node/dstask-*.tgz
+.venv-bench/
+/local-results.json

@@ -1,9 +1,18 @@
 {
   "name": "dstask",
-  "version": "0.2.0",
-  "private": true,
+  "version": "0.2.1",
   "license": "MIT",
-  "description": "Exchange values and Apache Arrow tables with dstask Python workers over Redis",
+  "author": "Artemiy Bozhenok",
+  "description": "Share Apache Arrow tables and variables with Python workers over Redis or Valkey, or queue audited jobs with Redis Streams",
+  "keywords": ["python", "pandas", "dataframe", "apache-arrow", "redis", "valkey", "redis-streams", "task-queue", "workflow"],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/abozhenok/dstask.git",
+    "directory": "clients/node"
+  },
+  "homepage": "https://github.com/abozhenok/dstask/tree/main/clients/node#readme",
+  "bugs": "https://github.com/abozhenok/dstask/issues",
+  "files": ["index.js", "codec.js", "queue.js", "lua/*.lua"],
   "type": "module",
   "exports": {
     ".": "./index.js",
