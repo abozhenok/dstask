@@ -152,9 +152,24 @@ jobs:
           python-version: '3.13'
       - name: Build the source distribution and wheel
         run: |
-          python -m pip install build twine
+          python -m pip install build twine trove-classifiers
           python -m build
           python -m twine check --strict dist/*
+      - name: Validate the wheel classifiers against the PyPI registry
+        run: |
+          python - <<'PY'
+          from email import message_from_bytes
+          from pathlib import Path
+          from zipfile import ZipFile
+          from trove_classifiers import classifiers
+
+          with ZipFile(next(Path("dist").glob("*.whl"))) as wheel:
+              path = next(n for n in wheel.namelist() if n.endswith(".dist-info/METADATA"))
+              metadata = message_from_bytes(wheel.read(path))
+          unknown = set(metadata.get_all("Classifier", [])) - classifiers
+          if unknown:
+              raise SystemExit(f"Invalid PyPI classifiers: {sorted(unknown)}")
+          PY
       - name: Verify MIT license in both distributions
         run: |
           unzip -p dist/*.whl '*/licenses/LICENSE' | cmp LICENSE -

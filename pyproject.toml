@@ -18,7 +18,8 @@ authors = [{name = "Artemiy Bozhenok"}]
 maintainers = [{name = "Artemiy Bozhenok"}]
 classifiers = [
     "Intended Audience :: Developers",
-    "Topic :: Software Development :: Distributed Systems",
+    "Topic :: Software Development :: Libraries :: Python Modules",
+    "Topic :: System :: Distributed Computing",
     "Programming Language :: Python :: 3 :: Only",
     "Programming Language :: Python :: 3.10",
     "Programming Language :: Python :: 3.11",
