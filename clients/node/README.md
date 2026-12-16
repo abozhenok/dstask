@@ -6,7 +6,7 @@ Pass variables and Apache Arrow tables between Node.js and Python via Redis
 or Valkey. Use Redis Streams for jobs that need retries and an audit trail.
 
 Use Node.js 22 or later. Install the client from the
-[0.2.1 release](https://github.com/abozhenok/dstask/releases/tag/v0.3.0)
+[0.3.0 release](https://github.com/abozhenok/dstask/releases/tag/v0.3.0)
 with npm.
 
 ```sh

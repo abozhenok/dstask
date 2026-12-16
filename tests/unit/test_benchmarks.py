@@ -10,17 +10,27 @@ import pytest
 pytest.importorskip("pandas")
 pytest.importorskip("pyarrow")
 
-from benchmarks import frames
+from benchmarks import codec, frames
+
+
+def test_codec_milliseconds_per_call(monkeypatch, capsys):
+    monkeypatch.setattr(codec, "repeat", lambda *args, **kwargs: [0.005] * 5)
+    codec.measure(codec.Codec, "integer", 42, 10)
+    assert capsys.readouterr().out.split()[-2:] == ["0.500000", "0.500000"]
 
 
 def test_report(monkeypatch, tmp_path, capsys):
     output = tmp_path / "results.json"
+    # The median trial takes 25 ms for 100 calls, or 0.250 ms per call.
+    monkeypatch.setattr(frames, "repeat", lambda *args, **kwargs: [0.01, 0.04, 0.025])
     monkeypatch.setattr(
         sys, "argv", ["frames", "--rows", "4", "--trials", "3", "--output", str(output)]
     )
     frames.main()
     report = json.loads(output.read_text())
-    assert "Encode µs" in capsys.readouterr().out
+    table = capsys.readouterr().out
+    assert "Encode ms | Decode ms" in table
+    assert table.count("| 0.250 | 0.250 |") == 3
     assert {row["format"] for row in report["results"]} == {
         "JSON",
         "MessagePack",

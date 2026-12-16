@@ -135,24 +135,24 @@ and **0.654 ms to decode** a pandas DataFrame. JSON took 49.506 ms and
 26.071 ms respectively. MessagePack used **41% fewer bytes** than Arrow
 at this size. At 100 rows, JSON decoded fastest.
 
-| Rows | Format | Bytes | Encode µs | Decode µs | Encode peak KiB | Decode peak KiB |
+| Rows | Format | Bytes | Encode ms | Decode ms | Encode peak KiB | Decode peak KiB |
 |---:|:---|---:|---:|---:|---:|---:|
-| 100 | dstask Arrow IPC | 5,327 | 106.3 | 113.3 | 31.6 | 24.1 |
-| 100 | JSON | 2,872 | 115.2 | 81.7 | 24.0 | 27.6 |
-| 100 | MessagePack | 2,199 | 113.0 | 88.9 | 23.6 | 27.6 |
-| 10,000 | dstask Arrow IPC | 367,911 | 273.7 | 130.3 | 880.1 | 265.7 |
-| 10,000 | JSON | 284,887 | 4,742.0 | 2,786.2 | 1,734.4 | 2,373.5 |
-| 10,000 | MessagePack | 215,049 | 4,720.0 | 2,718.3 | 1,698.7 | 2,373.8 |
-| 100,000 | dstask Arrow IPC | 3,664,159 | 1,295.0 | 654.3 | 7,683.1 | 2,463.8 |
-| 100,000 | JSON | 2,848,387 | 49,506.0 | 26,071.0 | 17,472.7 | 23,290.6 |
-| 100,000 | MessagePack | 2,150,059 | 45,841.5 | 23,974.9 | 16,104.7 | 23,290.6 |
+| 100 | dstask Arrow IPC | 5,327 | 0.106 | 0.113 | 31.6 | 24.1 |
+| 100 | JSON | 2,872 | 0.115 | 0.082 | 24.0 | 27.6 |
+| 100 | MessagePack | 2,199 | 0.113 | 0.089 | 23.6 | 27.6 |
+| 10,000 | dstask Arrow IPC | 367,911 | 0.274 | 0.130 | 880.1 | 265.7 |
+| 10,000 | JSON | 284,887 | 4.742 | 2.786 | 1,734.4 | 2,373.5 |
+| 10,000 | MessagePack | 215,049 | 4.720 | 2.718 | 1,698.7 | 2,373.8 |
+| 100,000 | dstask Arrow IPC | 3,664,159 | 1.295 | 0.654 | 7,683.1 | 2,463.8 |
+| 100,000 | JSON | 2,848,387 | 49.506 | 26.071 | 17,472.7 | 23,290.6 |
+| 100,000 | MessagePack | 2,150,059 | 45.842 | 23.975 | 16,104.7 | 23,290.6 |
 
 We measured dstask 0.2.1 on an Apple M3 with CPython 3.12.13. Each format
 preserved the values and types of the same five-column orders table.
 The JSON and MessagePack comparisons include converting
 the columns to lists and rebuilding the DataFrame.
 
-Times are medians of seven warmed trials in microseconds (µs), excluding
+Times are medians of seven warmed trials in milliseconds (ms), excluding
 cache, queue and network I/O. Bytes count the uncompressed payload. Each
 peak shows the live memory allocated during one separately profiled call,
 including the result.
@@ -167,15 +167,15 @@ on this orders table, a **92% reduction**. The uncompressed stream had
 the shortest encode and decode times. Parquet with Zstandard produced
 the smallest payload and took the longest to encode.
 
-| Rows | Format | Bytes | Encode µs | Decode µs | Encode peak KiB | Decode peak KiB |
+| Rows | Format | Bytes | Encode ms | Decode ms | Encode peak KiB | Decode peak KiB |
 |---:|:---|---:|---:|---:|---:|---:|
-| 1,000,000 | dstask Arrow IPC | 36,626,655 | 11,422.6 | 3,026.6 | 101,313.5 | 24,435.7 |
-| 1,000,000 | Feather V2 + ZSTD | 2,801,827 | 18,511.8 | 11,716.2 | 10,079.5 | 60,234.9 |
-| 1,000,000 | Feather V2 + LZ4 | 8,215,123 | 16,836.4 | 7,653.0 | 16,350.8 | 60,234.4 |
-| 1,000,000 | IPC stream + ZSTD | 2,800,143 | 17,515.0 | 11,490.4 | 9,373.9 | 60,234.7 |
-| 1,000,000 | IPC stream + LZ4 | 8,213,439 | 15,975.3 | 7,852.8 | 16,349.1 | 60,235.2 |
-| 1,000,000 | Parquet + ZSTD | 1,345,122 | 69,924.2 | 13,690.5 | 33,341.4 | 65,479.4 |
-| 1,000,000 | Parquet + LZ4 | 4,348,805 | 64,247.8 | 12,986.6 | 33,352.5 | 64,365.6 |
+| 1,000,000 | dstask Arrow IPC | 36,626,655 | 11.423 | 3.027 | 101,313.5 | 24,435.7 |
+| 1,000,000 | Feather V2 + ZSTD | 2,801,827 | 18.512 | 11.716 | 10,079.5 | 60,234.9 |
+| 1,000,000 | Feather V2 + LZ4 | 8,215,123 | 16.836 | 7.653 | 16,350.8 | 60,234.4 |
+| 1,000,000 | IPC stream + ZSTD | 2,800,143 | 17.515 | 11.490 | 9,373.9 | 60,234.7 |
+| 1,000,000 | IPC stream + LZ4 | 8,213,439 | 15.975 | 7.853 | 16,349.1 | 60,235.2 |
+| 1,000,000 | Parquet + ZSTD | 1,345,122 | 69.924 | 13.691 | 33,341.4 | 65,479.4 |
+| 1,000,000 | Parquet + LZ4 | 4,348,805 | 64.248 | 12.987 | 33,352.5 | 64,365.6 |
 
 Measured separately with dstask 0.3.0 on the same Apple M3 and Python version.
 These measurements include pandas conversion and exclude network time.

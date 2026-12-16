@@ -55,7 +55,7 @@ samples, memory measurements and pinned dependencies for Arrow IPC, JSON
 and MessagePack.
 
 Run `python -m benchmarks.codec` from the checkout after installation.
-It prints payload sizes and median encode and decode times in microseconds
+It prints payload sizes and median encode and decode times in milliseconds
 across five runs for scalar, structured, binary and table data. Network
 time is excluded. Compare runs on the same host and interpreter.
 For remote caches, batch calls reduce network round trips independently

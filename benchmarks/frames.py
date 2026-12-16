@@ -97,7 +97,7 @@ def measure(frame, name, trials, memory):
 
 def render(report):
     print(
-        "| Rows | Format | Bytes | Encode µs | Decode µs | Encode peak KiB | Decode peak KiB |"
+        "| Rows | Format | Bytes | Encode ms | Decode ms | Encode peak KiB | Decode peak KiB |"
     )
     print("|---:|:---|---:|---:|---:|---:|---:|")
     for row in report["results"]:
@@ -107,7 +107,7 @@ def render(report):
         ]
         print(
             f"| {row['rows']:,} | {row['format']} | {row['bytes']:,} | "
-            f"{row['encode_us']:,.1f} | {row['decode_us']:,.1f} | "
+            f"{row['encode_us'] / 1_000:,.3f} | {row['decode_us'] / 1_000:,.3f} | "
             f"{peaks[0]} | {peaks[1]} |"
         )
 

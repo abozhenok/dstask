@@ -10,16 +10,16 @@ def measure(codec, name, value, number):
     payload = codec.dumps(value)
     codec.loads(payload)
 
-    def microseconds(operation):
-        return median(repeat(operation, number=number, repeat=5)) * 1_000_000 / number
+    def milliseconds(operation):
+        return median(repeat(operation, number=number, repeat=5)) * 1_000 / number
 
-    encode = microseconds(lambda: codec.dumps(value))
-    decode = microseconds(lambda: codec.loads(payload))
-    print(f"{name:16} {len(payload):>10,} {encode:>12.2f} {decode:>12.2f}")
+    encode = milliseconds(lambda: codec.dumps(value))
+    decode = milliseconds(lambda: codec.loads(payload))
+    print(f"{name:16} {len(payload):>10,} {encode:>12.6f} {decode:>12.6f}")
 
 
 def benchmark(codec=Codec):
-    print(f"{'value':16} {'bytes':>10} {'encode (us)':>12} {'decode (us)':>12}")
+    print(f"{'value':16} {'bytes':>10} {'encode (ms)':>12} {'decode (ms)':>12}")
     measure(codec, "integer", 42, 25000)
     measure(codec, "metadata", {"sku": "pen", "price": 4, "active": True}, 10000)
     measure(codec, "1k integers", list(range(1000)), 200)
