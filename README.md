@@ -1,6 +1,6 @@
 # Python test coverage
 
-Line and branch coverage for [the full test run](https://github.com/abozhenok/dstask/actions/runs/49879698359) on [566903c](https://github.com/abozhenok/dstask/commit/566903ce7a6ce00e054936f9ee5e8e3e962deaae).
+Line and branch coverage for [the full test run](https://github.com/abozhenok/dstask/actions/runs/49881164596) on [f88369e](https://github.com/abozhenok/dstask/commit/f88369e05688291620932e76f206deb0afb28814).
 
 | Name                            |    Stmts |     Miss |   Branch |   BrPart |    Cover |   Missing |
 |-------------------------------- | -------: | -------: | -------: | -------: | -------: | --------: |
