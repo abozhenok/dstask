@@ -10,7 +10,7 @@ from .backend import (
     SQLiteBackend,
     XcomBackend,
 )
-from .codec import ArrowCodec, Codec, CodecError
+from .codec import ArrowCodec, Codec, CodecError, TransferCodec
 from .events import CancelTaskEvent, TaskEvent
 from .queue import Message, RedisQueue
 from .task import ds_task
@@ -34,6 +34,7 @@ __all__ = [
     "RedisQueue",
     "SQLiteBackend",
     "TaskEvent",
+    "TransferCodec",
     "XCom",
     "XcomBackend",
     "ds_task",

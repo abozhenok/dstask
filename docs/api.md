@@ -163,6 +163,9 @@ DataFrames still uses the calling thread.
 
 ## Values and extensions
 
+See [compressed transfers](transfers.md) for opt-in Feather V2, IPC stream,
+Parquet and zlib settings for large values.
+
 The default `Codec` writes tagged JSON for `None`, booleans, integers,
 floats, strings, `date`, `datetime`, `Decimal`, `UUID`, tuples, lists
 and dictionaries with string keys. Top-level bytes use a raw binary format.

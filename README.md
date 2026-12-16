@@ -9,7 +9,7 @@
 Share pandas DataFrames, binary data and variables between Python and Node.js
 workers. Use a cache for the latest values or a Redis Streams queue for jobs
 that need acknowledgements, retries and an audit trail. Tables travel as
-Apache Arrow IPC streams.
+Apache Arrow IPC streams by default.
 
 | Use case | Interface | Behavior |
 | --- | --- | --- |
@@ -61,6 +61,30 @@ print(total())  # {'revenue': 20}
 print(total(price=5))  # {'revenue': 25}
 ```
 
+## Send large values
+
+Install `python -m pip install 'dstask[frames]>=0.3'`. Upgrade readers first,
+then set `codec=TransferCodec()` on the writing backend. The same option
+works for direct transfers, workflows and Redis queues.
+
+```python
+import pandas as pd
+from dstask import Exchange, MemoryBackend, TransferCodec
+
+cache = MemoryBackend(codec=TransferCodec(), ttl=300)
+values = Exchange(cache)
+orders = pd.DataFrame({"units": range(100_000)})
+values.put_many({"orders": orders, "region": "east"})
+assert values.get("orders").equals(orders)
+```
+
+By default, `TransferCodec` uses Feather V2 with Zstandard for tables
+of at least 64 KiB. It tries fast zlib on large JSON and binary values
+and keeps the smaller encoding. Small values skip compression.
+Choose `compression="lz4"` for faster reads on Python workers or
+`table_format="parquet"` for a compact Parquet file.
+[Compare formats and client support](https://github.com/abozhenok/dstask/blob/v0.3.0/docs/transfers.md).
+
 ## Connect separate workers
 
 Replace `MemoryBackend()` with `RedisBackend(url=redis_url, ttl=3600)` from
@@ -94,7 +118,7 @@ before using it in production.
 With Node.js 22 or later, install the versioned client archive and Redis driver.
 
 ```sh
-npm install https://github.com/abozhenok/dstask/releases/download/v0.2.1/dstask-0.2.1.tgz ioredis
+npm install https://github.com/abozhenok/dstask/releases/download/v0.3.0/dstask-0.3.0.tgz ioredis
 ```
 
 Import `Exchange` and `XCom` from `dstask` and `RedisQueue` from
@@ -102,6 +126,8 @@ Import `Exchange` and `XCom` from `dstask` and `RedisQueue` from
 shows how to read a Python DataFrame as an Arrow table.
 
 ## Performance
+
+### Arrow, JSON and MessagePack
 
 For **100,000 rows**, dstask's Arrow IPC path took **1.295 ms to encode**
 and **0.654 ms to decode** a pandas DataFrame. JSON took 49.506 ms and
@@ -132,6 +158,28 @@ including the result.
 
 [Reproduce the benchmark](https://github.com/abozhenok/dstask/tree/v0.2.1/benchmarks#reproduce)
 · [Raw measurements and library versions](https://github.com/abozhenok/dstask/blob/v0.2.1/benchmarks/results.json)
+
+### Compression on one million rows
+
+Feather V2 with Zstandard reduced the payload from **36.63 MB to 2.80 MB**
+on this orders table, a **92% reduction**. The uncompressed stream had
+the shortest encode and decode times. Parquet with Zstandard produced
+the smallest payload and took the longest to encode.
+
+| Rows | Format | Bytes | Encode µs | Decode µs | Encode peak KiB | Decode peak KiB |
+|---:|:---|---:|---:|---:|---:|---:|
+| 1,000,000 | dstask Arrow IPC | 36,626,655 | 11,422.6 | 3,026.6 | 101,313.5 | 24,435.7 |
+| 1,000,000 | Feather V2 + ZSTD | 2,801,827 | 18,511.8 | 11,716.2 | 10,079.5 | 60,234.9 |
+| 1,000,000 | Feather V2 + LZ4 | 8,215,123 | 16,836.4 | 7,653.0 | 16,350.8 | 60,234.4 |
+| 1,000,000 | IPC stream + ZSTD | 2,800,143 | 17,515.0 | 11,490.4 | 9,373.9 | 60,234.7 |
+| 1,000,000 | IPC stream + LZ4 | 8,213,439 | 15,975.3 | 7,852.8 | 16,349.1 | 60,235.2 |
+| 1,000,000 | Parquet + ZSTD | 1,345,122 | 69,924.2 | 13,690.5 | 33,341.4 | 65,479.4 |
+| 1,000,000 | Parquet + LZ4 | 4,348,805 | 64,247.8 | 12,986.6 | 33,352.5 | 64,365.6 |
+
+Measured separately with dstask 0.3.0 on the same Apple M3 and Python version.
+These measurements include pandas conversion and exclude network time.
+[Full comparison and reproduction steps](https://github.com/abozhenok/dstask/tree/v0.3.0/benchmarks#compression)
+· [Raw compression measurements](https://github.com/abozhenok/dstask/blob/v0.3.0/benchmarks/transfers.json)
 
 ## Guides
 

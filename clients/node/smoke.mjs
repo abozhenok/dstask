@@ -10,12 +10,13 @@ assert.deepEqual(decode(encode({ ok: true })), { ok: true });
 assert.ok(process.env.DSTASK_REDIS_URL, "Set DSTASK_REDIS_URL to a disposable service");
 const redis = new Redis(process.env.DSTASK_REDIS_URL, { maxRetriesPerRequest: 1 });
 const id = randomUUID();
-const queue = new RedisQueue(redis, id);
-const cache = new Exchange(redis, { ttl: 60 });
+const queue = new RedisQueue(redis, id, { transfer: {} });
+const cache = new Exchange(redis, { ttl: 60, transfer: {} });
 try {
-  await cache.put(id, { price: 2 });
+  const expected = { price: 2, description: "data".repeat(25000) };
+  await cache.put(id, expected);
   const data = await cache.get(id);
-  assert.deepEqual(data, { price: 2 });
+  assert.deepEqual(data, expected);
   const sent = await queue.send(data);
   const job = await queue.receive(id);
   assert.equal(job.id, sent);
