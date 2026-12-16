@@ -22,12 +22,12 @@ def _bind(signature, args, kwargs):
 
 def _outputs(result):
     if result is None:
-        return ()
+        return {}
     if not isinstance(result, Mapping):
         raise TypeError("Tasks must return a mapping of named outputs or None")
     if any(not isinstance(key, str) or not key.strip() for key in result):
         raise ValueError("Task output names must be non-empty strings")
-    return result.items()
+    return result
 
 
 def ds_task(fn=None, backend=None, last_task=False, *, workflow_id=None, task_id=None):
@@ -50,11 +50,10 @@ def ds_task(fn=None, backend=None, last_task=False, *, workflow_id=None, task_id
             try:
                 exchange = XCom(backend, workflow_id, task_id)
                 bound, missing = _bind(signature, args, kwargs)
-                for name in missing:
-                    bound.arguments[name] = exchange.get(name)
+                if missing:
+                    bound.arguments.update(exchange.get_many(missing))
                 result = func(*bound.args, **bound.kwargs)
-                for name, value in _outputs(result):
-                    exchange.put(name, value)
+                exchange.put_many(_outputs(result))
                 return result
             except CancelTaskEvent:
                 close = True
@@ -68,11 +67,10 @@ def ds_task(fn=None, backend=None, last_task=False, *, workflow_id=None, task_id
             try:
                 exchange = AsyncXCom(backend, workflow_id, task_id)
                 bound, missing = _bind(signature, args, kwargs)
-                for name in missing:
-                    bound.arguments[name] = await exchange.get(name)
+                if missing:
+                    bound.arguments.update(await exchange.get_many(missing))
                 result = await func(*bound.args, **bound.kwargs)
-                for name, value in _outputs(result):
-                    await exchange.put(name, value)
+                await exchange.put_many(_outputs(result))
                 return result
             except CancelTaskEvent:
                 close = True

@@ -1,9 +1,17 @@
-# Run two workers
+# dstask guides
+
+- [Pass values directly or adapt a cache client](api.md)
+- [Send, retry and audit jobs](queue.md)
+- [Exchange tables with Node.js](../clients/node/README.md)
+- [Implement the wire format in another language](protocol.md)
+- [Test, benchmark and release](development.md)
+
+## Run two workers
 
 This walkthrough passes a small table and a price between two Python processes.
 Both workers need access to the same Redis database and the same workflow ID.
 
-## 1. Prepare a local cache
+### 1. Prepare a local cache
 
 In the repository root, create a virtual environment and start a temporary
 Redis container on the loopback interface. Skip the Docker command if you
@@ -22,7 +30,7 @@ Generate the ID **once per run** and pass it to every worker. Start with
 `TASK_ID` unset. If you run multiple partitions in parallel, set it to the
 same partition ID on both sides of each handoff.
 
-## 2. Write the data
+### 2. Write the data
 
 Save as `producer.py`.
 
@@ -47,7 +55,7 @@ The decorator reads `WORKFLOW_ID` when you call `load()`. It writes one key
 per output, with a one-hour lifetime. `last_task=True` closes this worker's
 connection after the call. Other workers can still read both entries.
 
-## 3. Read the data
+### 3. Read the data
 
 Save as `consumer.py`.
 

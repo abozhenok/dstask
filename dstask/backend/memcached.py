@@ -1,3 +1,4 @@
+from collections.abc import Iterable, Mapping
 from typing import Any
 
 from .xcom_backend import XcomBackend
@@ -37,6 +38,22 @@ class MemcachedBackend(XcomBackend):
 
     def pull(self, key: str) -> Any:
         return self._decode(key, self.client.get(key))
+
+    def push_many(self, mapping: Mapping[str, Any]) -> None:
+        if not mapping:
+            return
+        failed = self.client.set_many(
+            self._encode_many(mapping), expire=self.ttl or 0, noreply=False
+        )
+        if failed:
+            raise RuntimeError(f"Memcached did not store keys {failed!r}")
+
+    def pull_many(self, keys: Iterable[str]) -> dict[str, Any]:
+        names = list(dict.fromkeys(keys))
+        if not names:
+            return {}
+        data = self.client.get_many(names)
+        return {key: self._decode(key, data.get(key)) for key in names}
 
     def delete(self, key: str) -> bool:
         return bool(self.client.delete(key, noreply=False))

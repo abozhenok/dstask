@@ -1,5 +1,6 @@
 # Oldest supported dependency combination for the Python 3.10 job.
 redis==5.0.1
+msgspec==0.19.0
 pymemcache==4.0.0
 pandas==2.0.0
 pyarrow==15.0.0

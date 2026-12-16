@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "dstask"
-version = "0.1.0"
+version = "0.2.0"
 description = "Share Python values and pandas DataFrames between tasks through a cache"
 readme = "README.md"
 requires-python = ">=3.10"
@@ -23,7 +23,7 @@ classifiers = [
     "Programming Language :: Python :: 3.13",
     "Programming Language :: Python :: 3.14",
 ]
-dependencies = ["redis>=5.0.1"]
+dependencies = ["redis>=5.0.1", "msgspec>=0.19"]
 
 [project.optional-dependencies]
 frames = ["pandas>=2", "pyarrow>=15"]
@@ -44,6 +44,10 @@ Issues = "https://github.com/abozhenok/dstask/issues"
 
 [tool.setuptools.packages.find]
 include = ["dstask", "dstask.*"]
+namespaces = false
+
+[tool.setuptools.package-data]
+dstask = ["lua/*.lua"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
