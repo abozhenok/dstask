@@ -2,9 +2,12 @@
 
 [![CI](https://github.com/abozhenok/dstask/actions/workflows/ci.yml/badge.svg)](https://github.com/abozhenok/dstask/actions/workflows/ci.yml)
 [![Python test coverage](https://raw.githubusercontent.com/abozhenok/dstask/coverage/coverage.svg)](https://github.com/abozhenok/dstask/blob/coverage/README.md)
+[![MIT License](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/abozhenok/dstask/blob/main/LICENSE)
 
-Share variables, binary data and DataFrames between Python and Node.js workers.
-Pick how the receiver should get the data.
+Share pandas DataFrames, binary data and variables between Python and Node.js
+workers. Use a cache for the latest values or a Redis Streams queue for jobs
+that need acknowledgements, retries and an audit trail. Tables travel as
+Apache Arrow IPC streams.
 
 | Use case | Interface | Behavior |
 | --- | --- | --- |
@@ -90,3 +93,8 @@ before using it in production.
 - [Cross-language keys and wire format](https://github.com/abozhenok/dstask/blob/main/docs/protocol.md)
 - [Tests, benchmarks and releases](https://github.com/abozhenok/dstask/blob/main/docs/development.md)
 - [Upgrading older workers](https://github.com/abozhenok/dstask/blob/main/docs/api.md#upgrading-older-workers)
+
+## License
+
+The Python package and Node.js client are available under the
+[MIT License](https://github.com/abozhenok/dstask/blob/main/LICENSE).

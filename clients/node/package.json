@@ -2,6 +2,7 @@
   "name": "dstask",
   "version": "0.2.0",
   "private": true,
+  "license": "MIT",
   "description": "Exchange values and Apache Arrow tables with dstask Python workers over Redis",
   "type": "module",
   "exports": {
