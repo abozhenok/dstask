@@ -1,4 +1,4 @@
-"""Compare uncompressed DataFrame round trips. Run with python -m benchmarks.frames."""
+"""Compare DataFrame round trips. Run with python -m benchmarks.frames."""
 
 import argparse
 import gc
@@ -15,7 +15,7 @@ import numpy as np
 import pandas as pd
 import pyarrow as pa
 
-from dstask import Codec
+from dstask import Codec, TransferCodec
 
 
 def orders(rows):
@@ -47,6 +47,18 @@ FORMATS = {
     "JSON": column_codec(msgspec.json),
     "MessagePack": column_codec(msgspec.msgpack),
 }
+
+
+BASELINES = tuple(FORMATS)
+for fmt, label in [
+    ("feather", "Feather V2"),
+    ("arrow", "IPC stream"),
+    ("parquet", "Parquet"),
+]:
+    for compression in ("zstd", "lz4"):
+        codec = TransferCodec(table_format=fmt, compression=compression, min_bytes=0)
+        FORMATS[f"{label} + {compression.upper()}"] = (codec.dumps, codec.loads)
+TRANSFERS = ("dstask Arrow IPC", *tuple(FORMATS)[len(BASELINES) :])
 
 
 def peak_bytes(operation):
@@ -110,6 +122,11 @@ def main():
     parser.add_argument(
         "--memory", action="store_true", help="Track peak allocations with Memray"
     )
+    parser.add_argument(
+        "--transfers",
+        action="store_true",
+        help="Compare compressed table formats with the uncompressed stream",
+    )
     args = parser.parse_args()
     if min(*args.rows, args.trials) < 1:
         parser.error("rows and trials must be positive")
@@ -130,7 +147,7 @@ def main():
     }
     for size in args.rows:
         frame = orders(size)
-        for name in FORMATS:
+        for name in TRANSFERS if args.transfers else BASELINES:
             report["results"].append(measure(frame, name, args.trials, args.memory))
     render(report)
     if args.output:

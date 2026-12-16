@@ -14,11 +14,12 @@ function milliseconds(value, minimum) {
 export class RedisQueue {
   #ready = false;
 
-  constructor(redis, name, { group = "workers" } = {}) {
+  constructor(redis, name, { group = "workers", transfer } = {}) {
     const prefix = "dstask:v1:queue:{" + component(name) + "}";
     component(group);
     this.name = name;
     this.group = group;
+    this.transfer = transfer;
     this.stream = prefix + ":messages";
     this.auditStream = prefix + ":audit";
     this.redis = redis;
@@ -27,7 +28,7 @@ export class RedisQueue {
   async send(data, { workflowId } = {}) {
     if (!isRecord(data) || !Object.keys(data).length) throw new TypeError("Expected named values");
     if (workflowId !== undefined) component(workflowId);
-    const fields = Object.entries(data).flatMap(([k, v]) => ["data:" + component(k), encode(v)]);
+    const fields = Object.entries(data).flatMap(([k, v]) => ["data:" + component(k), encode(v, this.transfer)]);
     return this.redis.eval(sendScript, 2, this.stream, this.auditStream, this.group, workflowId ?? "", ...fields);
   }
 

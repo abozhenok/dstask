@@ -46,3 +46,47 @@ def test_python_node_redis_exchange():
             scoped.get("metadata")
     finally:
         backend.teardown()
+
+
+def test_compressed_node_exchange_and_queue():
+    url = os.getenv("DSTASK_REDIS_URL")
+    if os.getenv("DSTASK_NODE_TESTS") != "1" or not url:
+        pytest.skip("Set DSTASK_NODE_TESTS=1 and DSTASK_REDIS_URL to test Node")
+
+    import pandas as pd
+
+    from dstask import RedisBackend, RedisQueue, TransferCodec, XCom
+
+    run = f"transfer-{uuid4().hex}"
+    backend = RedisBackend(url=url, ttl=60, codec=TransferCodec())
+    cache = XCom(backend, run)
+    queue = RedisQueue(backend, run)
+    orders = pd.DataFrame({"units": range(100000), "label": ["東"] * 100000})
+    blob = bytes([23]) * 250000
+    items = [12] * 80000
+    try:
+        cache.put_many({"orders": orders, "blob": blob})
+        queue.send({"orders": orders, "items": items})
+        subprocess.run(
+            ["node", "transfer-interop.js", run],
+            cwd=Path(__file__).resolve().parents[2] / "clients" / "node",
+            check=True,
+            timeout=30,
+        )
+        assert backend.redis.get(cache._key("reply")).startswith(b"dstask:1:zlib:")
+        assert backend.redis.get(cache._key("returned")).startswith(b"dstask:1:zlib:")
+        assert cache.get("returned") == blob
+        pd.testing.assert_frame_equal(cache.get("reply"), orders)
+        message = queue.receive("python")
+        pd.testing.assert_frame_equal(message.data["orders"], orders)
+        assert message.data["items"] == items
+        assert message.data["price"] == 4
+        assert queue.ack(message)
+        assert [row["event"] for row in queue.audit()] == [
+            "sent",
+            "received",
+            "acknowledged",
+        ] * 2
+    finally:
+        backend.redis.delete(queue.stream, queue.audit_stream)
+        backend.teardown()

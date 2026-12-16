@@ -13,10 +13,11 @@ import pytest
     [
         (0, ["{'units': 5, 'price': 4}"]),
         (1, ["{'revenue': 20}", "{'revenue': 25}"]),
+        (2, []),
     ],
 )
 def test_readme_example(index, expected):
-    if index == 1:
+    if index in (1, 2):
         pytest.importorskip("pandas")
         pytest.importorskip("pyarrow")
     root = Path(__file__).resolve().parents[2]

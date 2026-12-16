@@ -135,3 +135,4 @@ node_modules/
 clients/node/dstask-*.tgz
 .venv-bench/
 /local-results.json
+/local-transfers.json

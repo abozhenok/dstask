@@ -6,11 +6,11 @@ Pass variables and Apache Arrow tables between Node.js and Python via Redis
 or Valkey. Use Redis Streams for jobs that need retries and an audit trail.
 
 Use Node.js 22 or later. Install the client from the
-[0.2.1 release](https://github.com/abozhenok/dstask/releases/tag/v0.2.1)
+[0.2.1 release](https://github.com/abozhenok/dstask/releases/tag/v0.3.0)
 with npm.
 
 ```sh
-npm install https://github.com/abozhenok/dstask/releases/download/v0.2.1/dstask-0.2.1.tgz ioredis
+npm install https://github.com/abozhenok/dstask/releases/download/v0.3.0/dstask-0.3.0.tgz ioredis
 ```
 
 Save this as `example.mjs` and run `node example.mjs` with Redis on localhost
@@ -67,13 +67,24 @@ try {
 
 Python can now read `cache.get("total")` from another `Exchange` on that database. For concurrent runs, scope the same names with `new XCom(redis, "run-42", { taskId: "east", ttl: 300 })` and Python's `XCom(backend, "run-42", "east")`. Omit the partition on both sides if unused. Node takes both IDs explicitly.
 
+## Compressed transfers
+
+Use Node.js 22.15+ or 24+ to read Zstandard-compressed Arrow streams and
+Feather V2 files from Python. Use `new Exchange(redis, { transfer: {} })` to
+write compressed values. The same `transfer` option works with `XCom` and
+`RedisQueue`. Large tables use Feather V2, or set `tableFormat: "arrow"`
+inside `transfer` for a stream. Node applies zlib to the whole payload only
+when it saves bytes. The default `minBytes` is 65536. Choose Zstandard or
+uncompressed IPC on Python writers. The stock Node client does not decode
+LZ4 or Parquet. [Wire details and examples](https://github.com/abozhenok/dstask/blob/v0.3.0/docs/transfers.md).
+
 ## Behavior and supported types
 
 - `put(name, value)` and `putMany({ name: value })` overwrite keys. The optional TTL is in seconds. A Redis pipeline can apply some writes before an error.
 - `get(name)` and `getMany(["name"])` reject missing keys. A stored `null` is valid. `getMany` returns a record keyed by name. `delete(name)` returns a boolean.
 - Exchange strings, booleans, numbers, `null`, arrays, plain string-keyed objects and binary values. `Buffer` and `Uint8Array` read back as `Buffer`. A top-level binary value stays raw. Inside a collection it uses Base64.
 - Python integers outside the safe JavaScript range become `BigInt`. Write large integers as `BigInt`. Unsafe integer-valued `Number` inputs throw. Small integers read back as `Number`, and whole JavaScript numbers usually become Python integers.
-- Use a top-level Apache Arrow `Table` for a pandas DataFrame. Both clients use Arrow IPC streams. An explicit pandas index can appear as a column, and Arrow 64-bit integer columns yield `BigInt`. Keep the Arrow schema metadata when forwarding a table to preserve pandas index information.
+- Use a top-level Apache Arrow `Table` for a pandas DataFrame. Both clients default to Arrow IPC streams. An explicit pandas index can appear as a column, and Arrow 64-bit integer columns yield `BigInt`. Keep the Arrow schema metadata when forwarding a table to preserve pandas index information.
 - Python tuple, UUID, decimal, date, datetime and timestamp tags raise an error in Node. Convert them to lists or strings explicitly. JavaScript `Date`, `Map`, `undefined` and nested tables are unsupported.
 
 Only share a Redis database with trusted writers. Use `rediss://` for TLS where available.
@@ -110,7 +121,7 @@ for delivery guarantees, audit gaps and retention.
 
 ## Benchmarks
 
-[Compare Arrow, JSON and MessagePack](https://github.com/abozhenok/dstask/tree/v0.2.1/benchmarks#readme)
+[Compare Arrow, JSON and MessagePack](https://github.com/abozhenok/dstask/tree/v0.3.0/benchmarks#readme)
 for pandas serialization time, peak allocation and payload size. These results
 measure the Python side of a DataFrame exchange.
 

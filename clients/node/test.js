@@ -61,3 +61,31 @@ test("batches distinguish null from missing and propagate Redis failures", async
   assert.deepEqual(await exchange.getMany([]), {});
   await exchange.putMany({});
 });
+
+test("large values use zlib only when it saves space", () => {
+  for (const value of [Buffer.alloc(80000, 123), { name: "worker".repeat(20000), id: 5 }]) {
+    const raw = encode(value, {});
+    assert.ok(raw.subarray(0, 14).equals(Buffer.from("dstask:1:zlib:")));
+    assert.deepEqual(decode(raw), value);
+    assert.deepEqual(encode(value, { compressValues: false }), encode(value));
+    assert.throws(() => decode(raw.subarray(0, -1)));
+    assert.throws(() => decode(Buffer.concat([raw, Buffer.of(0)])));
+    raw.writeUInt32BE(0xffffffff, 14);
+    assert.throws(() => decode(raw), /size/);
+  }
+  assert.deepEqual(encode(42, { minBytes: 0 }), encode(42));
+  assert.throws(() => encode(1, { minBytes: -1 }), /minBytes/);
+  assert.throws(() => encode(1, { tableFormat: "csv" }), /tableFormat/);
+  assert.throws(() => encode(1, { compression: "bad" }), /compression/);
+});
+
+test("compressed Feather files and IPC streams retain Arrow types", () => {
+  const orders = tableFromArrays({ units: new Int32Array(100000).fill(4) });
+  for (const tableFormat of ["arrow", "feather"]) {
+    const raw = encode(orders, { tableFormat });
+    assert.ok(raw.length < 4000);
+    assert.equal(decode(raw).getChild("units").get(99999), 4);
+    assert.throws(() => decode(raw.subarray(0, -1)));
+    assert.equal(decode(encode(orders, { tableFormat, compression: null })).numRows, 100000);
+  }
+});

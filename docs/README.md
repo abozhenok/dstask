@@ -97,4 +97,4 @@ If you started the demo container, stop it with `docker stop dstask-demo`.
 | A parameter kept its default | Explicit arguments and defaults win. Make the parameter required to fetch it from the cache. |
 | Connection refused | Verify the endpoint from the worker. Inside a container, `localhost` refers to that container. |
 
-[API and migration](api.md) · [Tests and releases](development.md) · [Project README](../README.md)
+[Compressed transfers](transfers.md) · [API and migration](api.md) · [Tests and releases](development.md) · [Project README](../README.md)

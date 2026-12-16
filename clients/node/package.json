@@ -1,6 +1,6 @@
 {
   "name": "dstask",
-  "version": "0.2.1",
+  "version": "0.3.0",
   "license": "MIT",
   "author": "Artemiy Bozhenok",
   "description": "Share Apache Arrow tables and variables with Python workers over Redis or Valkey, or queue audited jobs with Redis Streams",

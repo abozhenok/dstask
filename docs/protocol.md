@@ -34,6 +34,16 @@ in the cache client.
 | `dstask:1:json:` | UTF-8 JSON, with tagged arrays as described below |
 | `dstask:1:bytes:` | Raw binary, including zero-length values |
 | `dstask:1:arrow:` | One Apache Arrow IPC **stream** with schema and record batches |
+| `dstask:1:feather:` | Feather V2 (Arrow IPC file) |
+| `dstask:1:parquet:` | Parquet file |
+| `dstask:1:zlib:` | Four-byte unsigned big-endian decoded length, followed by one RFC 1950 zlib stream |
+
+Version 0.3 adds the last three rows and optionally compressed IPC streams.
+The zlib body expands to one complete JSON, raw bytes, Arrow stream or Feather
+frame including its prefix. Reject nested wrappers, trailing data, mismatched
+sizes and decoded lengths over 512 MiB. IPC and Feather use their own native
+per-buffer compression metadata. See [compressed transfers](transfers.md)
+for reader compatibility and memory precautions.
 
 For example, a worker using just a Redis command-line client can supply
 two values to `Exchange`. Run these against a local test database.
@@ -87,9 +97,9 @@ Never silently discard unsupported type information.
 Python uses pandas metadata in the Arrow schema. A JavaScript consumer sees
 an Arrow `Table`. Keep the metadata when forwarding a table, including
 any explicit index columns. For data produced outside Python, choose
-portable Arrow types and send a modern IPC stream. Start with the four
+portable Arrow types. For the default stream, use modern Arrow IPC. Start with the four
 `FF` continuation bytes and close the writer to emit the eight-byte
-`FF FF FF FF 00 00 00 00` end marker. Both clients require these markers.
+`FF FF FF FF 00 00 00 00` end marker. Both clients require these markers for streams.
 Each table occupies its own key or message field. For data beyond your
 configured cache or message size limit, send a durable object reference
 and checksum instead.

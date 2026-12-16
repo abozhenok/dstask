@@ -7,12 +7,13 @@ export function component(name) {
 }
 
 export class Exchange {
-  constructor(redis, { ttl } = {}) {
+  constructor(redis, { ttl, transfer } = {}) {
     if (ttl !== undefined && (!Number.isSafeInteger(ttl) || ttl <= 0)) {
       throw new RangeError("ttl must be a positive integer number of seconds");
     }
     this.redis = redis;
     this.ttl = ttl;
+    this.transfer = transfer;
     this.prefix = "dstask:direct:v1";
   }
 
@@ -22,7 +23,7 @@ export class Exchange {
 
   async put(name, value) {
     const key = this.key(name);
-    await this.redis.set(key, encode(value), ...this.#expiry());
+    await this.redis.set(key, encode(value, this.transfer), ...this.#expiry());
   }
 
   async get(name) {
@@ -41,7 +42,7 @@ export class Exchange {
 
     const pipeline = this.redis.pipeline();
     for (const [name, value] of entries) {
-      pipeline.set(this.key(name), encode(value), ...this.#expiry());
+      pipeline.set(this.key(name), encode(value, this.transfer), ...this.#expiry());
     }
     // Redis can reject individual commands in an otherwise successful pipeline.
     for (const [error] of await pipeline.exec()) {
@@ -68,8 +69,8 @@ export class Exchange {
 }
 
 export class XCom extends Exchange {
-  constructor(redis, workflowId, { taskId, ttl } = {}) {
-    super(redis, { ttl });
+  constructor(redis, workflowId, { taskId, ttl, transfer } = {}) {
+    super(redis, { ttl, transfer });
     this.prefix = "dstask:v1:" + component(workflowId);
     if (taskId != null) this.prefix += ":" + component(taskId);
   }

@@ -33,9 +33,10 @@ def test_report(monkeypatch, tmp_path, capsys):
             assert len(samples) == 3 and row[op + "_us"] == median(samples)
 
 
-def test_published_tables_match_recorded_measurements(capsys):
+@pytest.mark.parametrize("filename", ["results.json", "transfers.json"])
+def test_published_tables_match_recorded_measurements(capsys, filename):
     root = Path(__file__).resolve().parents[2]
-    report = json.loads((root / "benchmarks/results.json").read_text(encoding="utf-8"))
+    report = json.loads((root / "benchmarks" / filename).read_text(encoding="utf-8"))
     for row in report["results"]:
         for action in ("encode", "decode"):
             samples = row[action + "_samples_us"]
@@ -44,8 +45,15 @@ def test_published_tables_match_recorded_measurements(capsys):
 
     frames.render(report)
     table = capsys.readouterr().out
-    for path in ("README.md", "benchmarks/README.md"):
-        assert table in (root / path).read_text(encoding="utf-8"), path
+    assert table in (root / "benchmarks/README.md").read_text(encoding="utf-8")
+    if filename == "transfers.json":
+        report["results"] = [
+            row for row in report["results"] if row["rows"] == 1_000_000
+        ]
+        assert len(report["results"]) == len(frames.TRANSFERS)
+        frames.render(report)
+        table = capsys.readouterr().out
+    assert table in (root / "README.md").read_text(encoding="utf-8")
 
 
 def test_invalid_roundtrip(monkeypatch):

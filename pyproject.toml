@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "dstask"
-version = "0.2.2"
+version = "0.3.0"
 description = "Share pandas DataFrames and variables between Python and Node.js workers using caches and Redis Streams"
 readme = "README.md"
 requires-python = ">=3.10"
@@ -13,6 +13,7 @@ license-files = ["LICENSE"]
 keywords = [
     "distributed-systems", "redis", "redis-streams", "valkey", "memcached",
     "pandas", "dataframe", "apache-arrow", "nodejs", "task-queue", "workflow",
+    "feather", "parquet", "zstd", "lz4",
 ]
 authors = [{name = "Artemiy Bozhenok"}]
 maintainers = [{name = "Artemiy Bozhenok"}]
@@ -42,7 +43,7 @@ dev = [
 ]
 
 [project.urls]
-Benchmarks = "https://github.com/abozhenok/dstask/tree/v0.2.1/benchmarks"
+Benchmarks = "https://github.com/abozhenok/dstask/tree/v0.3.0/benchmarks"
 Homepage = "https://github.com/abozhenok/dstask"
 Documentation = "https://github.com/abozhenok/dstask/tree/main/docs"
 License = "https://github.com/abozhenok/dstask/blob/main/LICENSE"

@@ -83,3 +83,49 @@ async def test_redis_batches_are_interoperable():
     finally:
         sync.teardown()
         await peer.teardown()
+
+
+@pytest.mark.asyncio
+async def test_compressed_batches_cross_async_and_sync_clients():
+    from dstask import TransferCodec
+
+    url = _configured("DSTASK_REDIS_URL")
+    sync = RedisBackend(url=url)
+    peer = AsyncRedisBackend(url=url, ttl=60, codec=TransferCodec())
+    key = f"dstask:compressed:{uuid4().hex}"
+    payload = b"ab" * 200000
+    try:
+        await peer.push_many({key: payload})
+        assert sync.redis.strlen(key) < len(payload) // 10
+        assert sync.pull(key) == payload
+        assert await peer.pull(key) == payload
+    finally:
+        sync.delete(key)
+        sync.teardown()
+        await peer.teardown()
+
+
+@pytest.mark.parametrize("driver", ["memcached", "sqlite"])
+def test_compressed_values_across_separate_readers(driver, tmp_path):
+    from dstask import TransferCodec
+
+    if driver == "memcached":
+        backend = MemcachedBackend
+        options = {
+            "host": _configured("DSTASK_MEMCACHED_HOST"),
+            "port": int(os.getenv("DSTASK_MEMCACHED_PORT", "11211")),
+        }
+    else:
+        backend = SQLiteBackend
+        options = {"path": tmp_path / "compressed.db"}
+    writer = backend(**options, codec=TransferCodec(), ttl=60)
+    reader = backend(**options)
+    key = f"dstask:compressed:{uuid4().hex}"
+    value = b"order " * 400000
+    try:
+        writer.push(key, value)
+        assert reader.pull(key) == value
+        assert reader.delete(key)
+    finally:
+        writer.teardown()
+        reader.teardown()
