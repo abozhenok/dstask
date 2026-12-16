@@ -2,6 +2,7 @@
 
 # dstask
 
+[![Latest PyPI version](https://img.shields.io/pypi/v/dstask.svg?label=latest)](https://pypi.org/project/dstask/)
 [![CI](https://github.com/abozhenok/dstask/actions/workflows/ci.yml/badge.svg)](https://github.com/abozhenok/dstask/actions/workflows/ci.yml)
 [![Python test coverage](https://raw.githubusercontent.com/abozhenok/dstask/coverage/coverage.svg)](https://github.com/abozhenok/dstask/blob/coverage/README.md)
 [![MIT License](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/abozhenok/dstask/blob/main/LICENSE)
